@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uy quramiz</title>
+<style>
+body{font-family:sans-serif;text-align:center;background:#e3f4ff;margin:0;padding:16px}
+button{font-size:24px;margin:6px;padding:14px 22px;border:0;border-radius:12px;background:#1f4e9c;color:#fff}
+#savol{font-size:44px;margin:20px}
+#uy{font-size:30px;min-height:80px}
+#xabar{font-size:22px;min-height:30px}
+</style>
+</head>
+<body>
+<h1>🏠 Uy quramiz</h1>
+<button onclick="boshla(false)">Qo‘shish va ayirish</button>
+<button onclick="boshla(true)">Ko‘paytirish</button>
+<div id="uy"></div>
+<div id="savol">Mavzuni tanlang</div>
+<div id="javob"></div>
+<div id="xabar"></div>
+<script>
+let kopaytir=false, gisht=0, togri=0, band=false;
+const $=id=>document.getElementById(id);
+const son=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+
+function boshla(k){kopaytir=k; gisht=0; band=false; $("xabar").textContent=""; savol();}
+
+function savol(){
+  band=false;
+  $("uy").textContent="🧱".repeat(gisht)+" "+gisht+"/10";
+  let a,b,belgi;
+  if(kopaytir){a=son(2,5); b=son(1,10); belgi="×"; togri=a*b;}
+  else if(Math.random()<0.5){a=son(1,80); b=son(1,100-a); belgi="+"; togri=a+b;}
+  else{a=son(10,100); b=son(1,a); belgi="−"; togri=a-b;}
+  $("savol").textContent=a+" "+belgi+" "+b+" = ?";
+  const v=new Set([togri]);
+  while(v.size<4){const x=togri+son(-10,10); if(x>=0) v.add(x);}
+  $("javob").innerHTML="";
+  [...v].sort(()=>Math.random()-0.5).forEach(x=>{
+    const t=document.createElement("button");
+    t.textContent=x;
+    t.onclick=()=>tekshir(x);
+    $("javob").appendChild(t);
+  });
+}
+
+function tekshir(x){
+  if(band) return;
+  band=true;
+  if(x===togri){gisht++; $("xabar").textContent="✅ Barakalla!";}
+  else{gisht=Math.max(0,gisht-1); $("xabar").textContent="🌪️ Tornado! To‘g‘ri javob: "+togri;}
+  if(gisht===10){
+    $("uy").textContent="🏡";
+    $("savol").textContent="🎉 Uy tayyor!";
+    $("javob").innerHTML="";
+    $("xabar").textContent="Qayta o‘ynash uchun mavzuni tanlang";
+  } else setTimeout(savol,1500);
+}
+</script>
+</body>
+</html>
